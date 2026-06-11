@@ -132,6 +132,19 @@ describe('edges & health', () => {
     expect(sim.alive).toBe(true);
   });
 
+  test('riding back along your own line is lethal almost immediately', () => {
+    const sim = new Sim(1);
+    stepMs(sim, 1000); // draw a long up-leg
+    sim.enqueueTurn('L');
+    sim.enqueueTurn('L'); // 180: descend beside it
+    stepMs(sim, 400);
+    expect(sim.alive).toBe(true); // parallel at a safe distance is fine
+    sim.enqueueTurn('L');
+    sim.enqueueTurn('L'); // 180 again: now climbing exactly over the old line
+    stepMs(sim, 350);
+    expect(sim.alive).toBe(false); // retracing is not survivable
+  });
+
   test('driving straight never self-collides (fresh tail is exempt)', () => {
     const sim = new Sim(1);
     stepMs(sim, 3000);

@@ -12,6 +12,8 @@ interface HazardHit {
   dist: number;
   kind: GrazeInfo['kind'];
   point: Vec | null;
+  /** For trail hits: is the nearest segment vertical? (Segments are axis-aligned.) */
+  trailVertical?: boolean;
 }
 
 export interface SimOptions {
@@ -117,8 +119,14 @@ export class Sim {
     const contact = this.nearestHazard(CONFIG.trail.selfIgnoreLength);
 
     if (contact.dist < CONFIG.collide.hitRadius) {
-      const rate =
+      let rate =
         contact.kind === 'obstacle' ? CONFIG.health.drainObstacle : CONFIG.health.drainTrail;
+      // Going back over your own line: contact with a segment parallel to
+      // your heading is not a clip, it's a retrace — nearly instant death.
+      const headingVertical = this.dir % 2 === 0;
+      if (contact.kind === 'trail' && contact.trailVertical === headingVertical) {
+        rate *= CONFIG.health.retraceMult;
+      }
       this.health -= rate * DT;
     } else {
       this.health = Math.min(CONFIG.health.max, this.health + CONFIG.health.regen * DT);
@@ -145,6 +153,7 @@ export class Sim {
         best.dist = d;
         best.kind = 'trail';
         best.point = closestPointOnSeg(this.tip, a, b);
+        best.trailVertical = a.x === b.x;
       }
     }
 

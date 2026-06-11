@@ -33,6 +33,10 @@ export const CONFIG = {
     max: 1,
     drainTrail: 3.0, // per second of contact with own line / side edges
     drainObstacle: 4.0,
+    /** Extra drain when touching a trail line that runs parallel to your
+     * heading — riding back over your own line kills near-instantly, while
+     * a perpendicular split-second clip stays survivable. */
+    retraceMult: 4,
     regen: 0.25, // per second while clean
   },
   spawn: {

@@ -37,15 +37,15 @@ export function drawPencilStroke(
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  // Main graphite body.
-  ctx.strokeStyle = `rgba(28, 28, 28, ${0.78 * o.ink})`;
+  // Main graphite body: heavy, near-black.
+  ctx.strokeStyle = `rgba(10, 10, 10, ${0.95 * o.ink})`;
   ctx.lineWidth = o.width;
   ctx.stroke(path);
 
-  // Lighter ghost pass, independently wobbled: the "tooth" of the paper.
+  // Darker ghost pass, independently wobbled: the "tooth" of the paper.
   const ghost = buildJitteredPath(pts, Math.max(o.amp, 0.6), o.variant, 7);
-  ctx.strokeStyle = `rgba(40, 40, 40, ${0.35 * o.ink})`;
-  ctx.lineWidth = Math.max(0.8, o.width * 0.5);
+  ctx.strokeStyle = `rgba(18, 18, 18, ${0.45 * o.ink})`;
+  ctx.lineWidth = Math.max(1, o.width * 0.5);
   ctx.stroke(ghost);
 
   if (o.cornerDots) {

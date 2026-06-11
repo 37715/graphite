@@ -123,7 +123,7 @@ export class BoilLayer {
         {
           amp: 1.5,
           variant: this.variant,
-          width: Math.max(2.2, 2.6 * scale),
+          width: Math.max(3.2, 4.2 * scale),
           ink: 1,
           cornerDots: true,
         },

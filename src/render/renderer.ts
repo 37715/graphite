@@ -129,7 +129,7 @@ export class Renderer {
       drawPencilStroke(this.ctx, livePts, {
         amp: 0,
         variant: 0,
-        width: Math.max(2.2, 2.6 * v.scale),
+        width: Math.max(3.2, 4.2 * v.scale),
         ink: 0.95,
       });
     }
@@ -143,7 +143,7 @@ export class Renderer {
     }
     this.lastCornerCount = sim.corners.length;
 
-    if (sim.alive) this.drawPencil(sim, toX, toY);
+    if (sim.alive) this.drawPencil(sim, toX, toY, nowMs);
     this.particles.updateAndDraw(ctx, frameDtMs);
 
     // Death flash: one bright frame, like a photographed sheet of paper.
@@ -205,49 +205,88 @@ export class Renderer {
     sim: Sim,
     toX: (x: number) => number,
     toY: (y: number) => number,
+    nowMs: number,
   ): void {
     const { ctx, view: v } = this;
     const s = v.scale;
+    // The pencil itself boils too: its sketchy outline re-jitters at the
+    // stop-frame cadence while its position stays per-frame accurate.
+    const variant = Math.floor(nowMs / 125) % 3;
+
     ctx.save();
     ctx.translate(toX(sim.tip.x), toY(sim.tip.y));
     ctx.rotate((sim.dir * Math.PI) / 2);
 
-    // Hard offset shadow — same language as the paper's shadow.
+    const body = sketchyPolygon(pencilOutline(s), s * 0.85, variant);
+
+    // Rough offset shadow — same language as the paper's shadow.
     ctx.save();
-    ctx.translate(2.4 * s, 2.8 * s);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-    pencilBody(ctx, s);
-    ctx.fill();
+    ctx.translate((2.4 + jitterN(variant, 90) * 0.6) * s, (2.8 + jitterN(variant, 91) * 0.6) * s);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.fill(body);
     ctx.restore();
 
-    // White-bodied pencil seen from above, graphite nib forward.
-    pencilBody(ctx, s);
-    ctx.fillStyle = '#fafaf7';
-    ctx.fill();
-    ctx.lineWidth = Math.max(1.2, 1.1 * s);
-    ctx.strokeStyle = '#1d1d1d';
-    ctx.stroke();
+    // Paper-white barrel under a wobbly double-traced outline.
+    ctx.fillStyle = 'rgba(248, 248, 245, 0.9)';
+    ctx.fill(body);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(15, 15, 15, 0.85)';
+    ctx.lineWidth = Math.max(1.6, 1.6 * s);
+    ctx.stroke(body);
+    ctx.strokeStyle = 'rgba(25, 25, 25, 0.35)';
+    ctx.lineWidth = Math.max(1, 0.8 * s);
+    ctx.stroke(sketchyPolygon(pencilOutline(s), s * 1.1, variant + 13));
 
-    // The nib.
-    ctx.beginPath();
-    ctx.moveTo(0, -7.5 * s);
-    ctx.lineTo(-2.2 * s, -3.4 * s);
-    ctx.lineTo(2.2 * s, -3.4 * s);
-    ctx.closePath();
-    ctx.fillStyle = '#161616';
-    ctx.fill();
+    // Scribbled graphite nib.
+    const nib = sketchyPolygon(
+      [
+        { x: 0, y: -7.5 * s },
+        { x: -2.4 * s, y: -3.2 * s },
+        { x: 2.4 * s, y: -3.2 * s },
+      ],
+      s * 0.7,
+      variant + 29,
+    );
+    ctx.fillStyle = 'rgba(14, 14, 14, 0.95)';
+    ctx.fill(nib);
 
     ctx.restore();
   }
 }
 
-function pencilBody(ctx: CanvasRenderingContext2D, s: number): void {
-  ctx.beginPath();
-  // Slim hexagonal-ish barrel pointing up (local -y).
-  ctx.moveTo(0, -7.5 * s);
-  ctx.lineTo(-4 * s, -1.5 * s);
-  ctx.lineTo(-4 * s, 9 * s);
-  ctx.lineTo(4 * s, 9 * s);
-  ctx.lineTo(4 * s, -1.5 * s);
-  ctx.closePath();
+function pencilOutline(s: number): { x: number; y: number }[] {
+  // Slim barrel pointing up (local -y).
+  return [
+    { x: 0, y: -7.5 * s },
+    { x: -4 * s, y: -1.5 * s },
+    { x: -4 * s, y: 9 * s },
+    { x: 4 * s, y: 9 * s },
+    { x: 4 * s, y: -1.5 * s },
+  ];
+}
+
+/** Closed polygon with edge midpoints inserted and every vertex jittered —
+ * a clean shape becomes a hand-drawn one. Jitter keys off the variant only,
+ * so it is stable between boil ticks. */
+function sketchyPolygon(
+  pts: { x: number; y: number }[],
+  amp: number,
+  variant: number,
+): Path2D {
+  const dense: { x: number; y: number }[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i]!;
+    const b = pts[(i + 1) % pts.length]!;
+    dense.push(a, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  }
+  const path = new Path2D();
+  dense.forEach((p, i) => {
+    const x = p.x + jitterN(variant, i, 51) * amp;
+    const y = p.y + jitterN(variant, i, 52) * amp;
+    if (i === 0) path.moveTo(x, y);
+    else path.lineTo(x, y);
+  });
+  path.closePath();
+  return path;
 }
