@@ -1,6 +1,9 @@
 import { CONFIG } from '../config';
+import type { ControlScheme } from '../input/keyboard';
 import type { Sim } from '../sim/sim';
 import type { ViewMetrics } from './renderer';
+
+const SCHEME_KEY = 'graphite-scheme';
 
 /**
  * DOM HUD: handwritten score and multiplier, a sketched health bar, and the
@@ -18,6 +21,36 @@ export class Hud {
   private readonly bestScore = el('best-score');
   private lastScoreText = '';
   private lastMultText = '';
+  private currentScheme: ControlScheme;
+
+  constructor() {
+    const saved = localStorage.getItem(SCHEME_KEY);
+    this.currentScheme = saved === 'homerow' ? 'homerow' : 'piano';
+    // Both menus carry a scheme picker; keep every copy in sync.
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('button.scheme')) {
+      btn.addEventListener('click', () => {
+        const s = btn.dataset.scheme;
+        if (s === 'piano' || s === 'homerow') this.setScheme(s);
+      });
+    }
+    this.reflectScheme();
+  }
+
+  get scheme(): ControlScheme {
+    return this.currentScheme;
+  }
+
+  private setScheme(s: ControlScheme): void {
+    this.currentScheme = s;
+    localStorage.setItem(SCHEME_KEY, s);
+    this.reflectScheme();
+  }
+
+  private reflectScheme(): void {
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('button.scheme')) {
+      btn.classList.toggle('selected', btn.dataset.scheme === this.currentScheme);
+    }
+  }
 
   layout(view: ViewMetrics): void {
     const left = view.paperX / view.dpr;
@@ -55,6 +88,11 @@ export class Hud {
   showPlaying(): void {
     this.hud.classList.remove('hidden');
     this.overlay.classList.add('hidden');
+  }
+
+  showPaused(): void {
+    this.overlay.dataset.mode = 'paused';
+    this.overlay.classList.remove('hidden');
   }
 
   showDeath(score: number, best: number): void {

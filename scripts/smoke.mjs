@@ -20,7 +20,35 @@ await page.screenshot({ path: `${OUT}/1-title.png` });
 
 // Start the run.
 await page.keyboard.press('Space');
-await page.waitForTimeout(900);
+await page.waitForTimeout(600);
+
+// Pause menu: Esc opens it, scheme picker works, Esc resumes.
+await page.keyboard.press('Escape');
+await page.waitForTimeout(200);
+const pausedMode = await page.evaluate(
+  () => document.getElementById('overlay')?.dataset.mode,
+);
+console.log('pause overlay mode:', pausedMode);
+await page.screenshot({ path: `${OUT}/0-pause.png` });
+await page.click('.pause-card button.scheme[data-scheme="homerow"]');
+const stored = await page.evaluate(() => localStorage.getItem('graphite-scheme'));
+console.log('scheme stored:', stored);
+await page.keyboard.press('Escape'); // resume
+await page.waitForTimeout(150);
+// Homerow turns: D = left, twice = 180 (dir 2). Z must now do nothing first.
+await page.keyboard.press('d');
+await page.keyboard.press('d');
+await page.waitForTimeout(300);
+const dirAfter = await page.evaluate(() => window.__sim?.dir);
+console.log('dir after homerow double-left (expect 2):', dirAfter);
+// Recover: 180 back upward with J J, switch back to piano for the rest.
+await page.keyboard.press('j');
+await page.keyboard.press('j');
+await page.waitForTimeout(200);
+await page.keyboard.press('Escape');
+await page.click('.pause-card button.scheme[data-scheme="piano"]');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
 
 // One quick comb so the trail shows, then climb into the labyrinth.
 const dbl = async (key) => {

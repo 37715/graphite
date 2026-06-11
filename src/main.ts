@@ -4,7 +4,7 @@ import { Sim } from './sim/sim';
 import { Hud } from './render/hud';
 import { Renderer } from './render/renderer';
 
-type Mode = 'title' | 'playing' | 'dead';
+type Mode = 'title' | 'playing' | 'paused' | 'dead';
 
 const DEATH_LOCKOUT_MS = 650;
 
@@ -33,11 +33,24 @@ function startRun(): void {
   renderer.newRun();
   mode = 'playing';
   hud.showPlaying();
+  if (import.meta.env.DEV) {
+    (window as unknown as { __sim: Sim }).__sim = sim; // smoke-test handle
+  }
 }
 
 attachKeyboard({
+  getScheme: () => hud.scheme,
   onTurn: (turn) => {
     if (mode === 'playing') sim.enqueueTurn(turn);
+  },
+  onPause: () => {
+    if (mode === 'playing') {
+      mode = 'paused';
+      hud.showPaused();
+    } else if (mode === 'paused') {
+      mode = 'playing';
+      hud.showPlaying();
+    }
   },
   onAnyKey: () => {
     if (mode === 'title') {

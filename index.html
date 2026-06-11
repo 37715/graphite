@@ -27,8 +27,26 @@
       <div class="title-card">
         <h1 id="game-title">GRAPHITE</h1>
         <p class="tagline">the labyrinth tightens. weave close. never touch.</p>
-        <p class="keys"><span>Z / &larr;</span> turn left&ensp;&middot;&ensp;<span>X / &rarr;</span> turn right</p>
-        <p class="hint">turns queue — stack them fast for hairpins</p>
+        <div class="settings">
+          <p class="settings-label">controls</p>
+          <div class="schemes">
+            <button class="scheme" data-scheme="piano" type="button">
+              <span class="scheme-name">piano</span>
+              <span class="kbd-row">
+                <span class="kgroup"><kbd>Z</kbd><kbd>&larr;</kbd><em>left</em></span>
+                <span class="kgroup"><kbd>X</kbd><kbd>&rarr;</kbd><em>right</em></span>
+              </span>
+            </button>
+            <button class="scheme" data-scheme="homerow" type="button">
+              <span class="scheme-name">homerow</span>
+              <span class="kbd-row">
+                <span class="kgroup"><kbd>D</kbd><kbd>F</kbd><em>left</em></span>
+                <span class="kgroup"><kbd>J</kbd><kbd>K</kbd><em>right</em></span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <p class="hint">turns queue — stack them fast for hairpins. esc pauses.</p>
         <p class="press">press any key to draw</p>
       </div>
       <div class="death-card">
@@ -36,6 +54,29 @@
         <div id="final-score">0</div>
         <div id="best-score">best 0</div>
         <p class="press">press any key</p>
+      </div>
+      <div class="pause-card">
+        <h1 id="pause-title">paused</h1>
+        <div class="settings">
+          <p class="settings-label">controls</p>
+          <div class="schemes">
+            <button class="scheme" data-scheme="piano" type="button">
+              <span class="scheme-name">piano</span>
+              <span class="kbd-row">
+                <span class="kgroup"><kbd>Z</kbd><kbd>&larr;</kbd><em>left</em></span>
+                <span class="kgroup"><kbd>X</kbd><kbd>&rarr;</kbd><em>right</em></span>
+              </span>
+            </button>
+            <button class="scheme" data-scheme="homerow" type="button">
+              <span class="scheme-name">homerow</span>
+              <span class="kbd-row">
+                <span class="kgroup"><kbd>D</kbd><kbd>F</kbd><em>left</em></span>
+                <span class="kgroup"><kbd>J</kbd><kbd>K</kbd><em>right</em></span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <p class="press">esc to resume</p>
       </div>
     </div>
 

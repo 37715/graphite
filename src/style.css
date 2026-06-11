@@ -113,16 +113,10 @@ body {
   z-index: 3;
 }
 
-#overlay[data-mode='title'] .death-card {
-  display: none;
-}
-
-#overlay[data-mode='dead'] .title-card {
-  display: none;
-}
-
 .title-card,
-.death-card {
+.death-card,
+.pause-card {
+  display: none;
   text-align: center;
   color: var(--ink);
   /* sits on the paper, not on the desk */
@@ -130,6 +124,116 @@ body {
   padding: 24px 18px 18px;
   background: rgba(242, 241, 236, 0.85);
   box-shadow: 0 0 16px 10px rgba(242, 241, 236, 0.85);
+}
+
+#overlay[data-mode='title'] .title-card,
+#overlay[data-mode='dead'] .death-card,
+#overlay[data-mode='paused'] .pause-card {
+  display: block;
+}
+
+#pause-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  font-size: calc(var(--paper-w, 520px) * 0.07);
+  letter-spacing: -0.02em;
+  animation: boil-tilt 0.6s steps(2) infinite;
+}
+
+/* ---------- control scheme picker ---------- */
+
+.settings {
+  margin-top: 18px;
+}
+
+.settings-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: calc(var(--paper-w, 520px) * 0.022);
+  letter-spacing: 0.18em;
+  color: #6a6a66;
+  text-transform: uppercase;
+}
+
+.schemes {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+button.scheme {
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  border: 2.5px solid var(--ink);
+  border-radius: 5px 8px 6px 5px / 7px 5px 8px 6px;
+  padding: 8px 12px 9px;
+  color: var(--ink);
+  opacity: 0.42;
+  transform: rotate(-0.6deg);
+  transition: opacity 100ms linear, transform 100ms ease-out;
+}
+
+button.scheme:nth-child(2) {
+  transform: rotate(0.7deg);
+}
+
+button.scheme:hover {
+  opacity: 0.75;
+}
+
+button.scheme.selected {
+  opacity: 1;
+  box-shadow: 2px 3px 0 rgba(20, 20, 20, 0.25);
+}
+
+.scheme-name {
+  display: block;
+  font-family: 'Amatic SC', cursive;
+  font-weight: 700;
+  font-size: calc(var(--paper-w, 520px) * 0.045);
+  letter-spacing: 0.1em;
+  line-height: 1;
+  margin-bottom: 7px;
+}
+
+.kbd-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.kgroup {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.kgroup kbd {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  font-size: calc(var(--paper-w, 520px) * 0.024);
+  border: 2px solid var(--ink);
+  border-radius: 4px 6px 5px 4px / 5px 4px 6px 5px;
+  padding: 2px 5px;
+  min-width: 1.5em;
+  display: inline-block;
+}
+
+.kgroup kbd:first-child {
+  transform: rotate(-2deg) translateY(-1px);
+}
+
+.kgroup kbd + kbd {
+  transform: rotate(1.6deg) translateY(1px);
+}
+
+.kgroup em {
+  font-family: 'IBM Plex Mono', monospace;
+  font-style: normal;
+  font-size: calc(var(--paper-w, 520px) * 0.019);
+  color: #6a6a66;
+  margin-left: 3px;
 }
 
 #game-title {
@@ -167,22 +271,6 @@ body {
   letter-spacing: 0.03em;
   color: var(--ink-soft);
   margin-top: 10px;
-}
-
-.keys {
-  font-family: 'Amatic SC', cursive;
-  font-weight: 700;
-  font-size: calc(var(--paper-w, 520px) * 0.052);
-  letter-spacing: 0.08em;
-  margin-top: 22px;
-}
-
-.keys span {
-  border: 2px solid var(--ink);
-  border-radius: 4px 6px 5px 4px / 5px 4px 6px 5px;
-  padding: 1px 10px;
-  display: inline-block;
-  transform: rotate(-1deg);
 }
 
 .hint {

@@ -42,9 +42,9 @@ export const CONFIG = {
      * but a split-second corner clip still isn't. */
     drainWall: 20.0,
     /** Extra drain when touching a trail line that runs parallel to your
-     * heading — riding back over your own line kills near-instantly, while
-     * a perpendicular split-second clip stays survivable. */
-    retraceMult: 4,
+     * heading (riding back over your own line). 1 = same forgiving drain
+     * as any other own-line contact (~1/3s of riding before death). */
+    retraceMult: 1,
     regen: 0.25, // per second while clean
   },
   /** The labyrinth: an endless Eller maze that tightens as you climb. */

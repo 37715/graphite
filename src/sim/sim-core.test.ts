@@ -135,7 +135,7 @@ describe('edges & health', () => {
     expect(sim.alive).toBe(true);
   });
 
-  test('riding back along your own line is lethal almost immediately', () => {
+  test('riding back over your own line drains steadily — a beat is fine, sustained kills', () => {
     const sim = quiet();
     stepMs(sim, 1000); // draw a long up-leg
     sim.enqueueTurn('L');
@@ -144,8 +144,11 @@ describe('edges & health', () => {
     expect(sim.alive).toBe(true); // parallel at a safe distance is fine
     sim.enqueueTurn('L');
     sim.enqueueTurn('L'); // 180 again: now climbing exactly over the old line
-    stepMs(sim, 350);
-    expect(sim.alive).toBe(false); // retracing is not survivable
+    stepMs(sim, 300); // ~210ms of riding so far
+    expect(sim.alive).toBe(true);
+    expect(sim.health).toBeLessThan(CONFIG.health.max);
+    stepMs(sim, 250); // past the ~333ms the health bar buys you
+    expect(sim.alive).toBe(false);
   });
 
   test('driving straight never self-collides (fresh tail is exempt)', () => {
