@@ -98,6 +98,25 @@ Rendering is verified visually and kept fully out of the sim so it cannot affect
 - Canvas 2D context unavailable → plain fallback message.
 - Window resize / DPR change → rebuild layer canvases without losing the current run.
 
+## Revisions (2026-06-11, post-playtest)
+
+- **Labyrinth replaces random obstacles**: the page is now an endless Eller-maze
+  of pencil walls (`sim/maze.ts`) that tightens as you climb (5 → 7 → 9 columns,
+  fewer loops and passages per level). The generator tracks the forward-only
+  reachable frontier and guarantees an upward passage from it in every row —
+  plain Eller connectivity is insufficient under scroll pressure. Maze walls are
+  effectively lethal to cross (`drainWall`), grazeable, and render as lighter
+  "printed" pencil. The blot/ring/scribble code remains as a scripted-layout API.
+- **Zoomed view**: world view shrunk to 300×490 (speeds retuned: pencil 150,
+  scroll 50) so corridors read large on screen.
+- **Health bar** (user request): own-line contact drains rather than instant
+  death — but contact with a *parallel* line (retracing) drains at `retraceMult`,
+  making "going back over your own line" effectively impossible.
+- **Difficulty now ramps** (supersedes "no difficulty ramp" non-goal) via maze
+  density, not speed.
+- **Typography**: handwritten Caveat replaced by IBM Plex Mono for all counters
+  and overlay text; Amatic SC remains for display.
+
 ## Non-Goals (YAGNI)
 
 - No monsters/creatures, no trapping mechanic, no territory claiming.

@@ -114,6 +114,31 @@ export class BoilLayer {
       scale,
     };
 
+    // The labyrinth: lighter "printed" pencil, corners overshooting like
+    // quick sketch lines, so the player's heavy black trail stays readable.
+    const over = CONFIG.maze.overshoot;
+    for (const w of sim.walls) {
+      const dx = w.x2 - w.x1;
+      const dy = w.y2 - w.y1;
+      const len = Math.hypot(dx, dy);
+      if (len === 0) continue;
+      const ux = (dx / len) * over;
+      const uy = (dy / len) * over;
+      drawPencilStroke(
+        ctx,
+        [
+          { x: view.toX(w.x1 - ux), y: view.toY(w.y1 - uy) },
+          { x: view.toX(w.x2 + ux), y: view.toY(w.y2 + uy) },
+        ],
+        {
+          amp: 1.3,
+          variant: this.variant,
+          width: Math.max(2.4, 3.0 * scale),
+          ink: 0.5,
+        },
+      );
+    }
+
     for (const o of sim.obstacles) drawObstacle(ctx, o, this.variant, view);
 
     if (this.split.settled.length >= 2) {

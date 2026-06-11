@@ -84,7 +84,7 @@ function drawRing(
 ): void {
   const start = o.arcStart ?? 0;
   const span = o.arcSpan ?? Math.PI * 2;
-  const band = CONFIG.spawn.ringBand * scale;
+  const band = CONFIG.collide.ringBand * scale;
   const steps = 44;
 
   const arcPath = (radius: number, salt: number, amp: number): Path2D => {

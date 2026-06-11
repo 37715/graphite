@@ -26,6 +26,8 @@ export class Hud {
     this.hud.style.left = `${left + 18}px`;
     this.hud.style.top = `${top + 12}px`;
     this.hud.style.width = `${width - 36}px`;
+    // Overlay cards scale with the paper, not the window.
+    this.overlay.style.setProperty('--paper-w', `${width}px`);
   }
 
   update(sim: Sim): void {

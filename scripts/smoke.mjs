@@ -22,43 +22,35 @@ await page.screenshot({ path: `${OUT}/1-title.png` });
 await page.keyboard.press('Space');
 await page.waitForTimeout(900);
 
-// Weave a comb: alternating 180s, drifting left.
+// One quick comb so the trail shows, then climb into the labyrinth.
 const dbl = async (key) => {
   await page.keyboard.press(key);
   await page.keyboard.press(key);
 };
-for (let i = 0; i < 2; i++) {
-  await dbl('z');
-  await page.waitForTimeout(420);
-  await dbl('x');
-  await page.waitForTimeout(950);
-}
-await page.screenshot({ path: `${OUT}/2-comb.png` });
+await dbl('z');
+await page.waitForTimeout(380);
+await dbl('x');
+await page.waitForTimeout(1400);
+await page.screenshot({ path: `${OUT}/2-maze.png` });
 
-// Keep climbing into obstacle territory, with a few jogs.
-for (let i = 0; i < 3; i++) {
-  await page.waitForTimeout(1400);
-  await page.keyboard.press(i % 2 ? 'x' : 'z');
-  await page.waitForTimeout(300);
-  await page.keyboard.press(i % 2 ? 'z' : 'x');
-}
-await page.waitForTimeout(1200);
-await page.screenshot({ path: `${OUT}/3-obstacles.png` });
-
-// Read the HUD.
 const hud = await page.evaluate(() => ({
   score: document.getElementById('hud-score')?.textContent,
   mult: document.getElementById('hud-mult')?.textContent,
 }));
 console.log('HUD:', JSON.stringify(hud));
 
-// Dive to the bottom: death (may take ~3.5s from the top clamp).
-await dbl('z');
+// A few jogs deeper in, then let the labyrinth take it.
+await page.keyboard.press('z');
+await page.waitForTimeout(250);
+await page.keyboard.press('x');
+await page.waitForTimeout(1200);
+await page.screenshot({ path: `${OUT}/3-deeper.png` });
+
 await page.waitForFunction(
   () => document.getElementById('overlay')?.dataset.mode === 'dead' &&
     !document.getElementById('overlay')?.classList.contains('hidden'),
   undefined,
-  { timeout: 8000 },
+  { timeout: 40000 },
 );
 await page.screenshot({ path: `${OUT}/4-death.png` });
 console.log('death overlay shown');

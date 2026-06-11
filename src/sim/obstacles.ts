@@ -18,7 +18,7 @@ export function surfaceDist(o: Obstacle, p: Vec): SurfaceHit {
   const d = Math.hypot(dx, dy);
 
   if (o.kind === 'ring') {
-    const dist = distToArcBand(p, o, o.r, o.arcStart ?? 0, o.arcSpan ?? Math.PI * 2, CONFIG.spawn.ringBand);
+    const dist = distToArcBand(p, o, o.r, o.arcStart ?? 0, o.arcSpan ?? Math.PI * 2, CONFIG.collide.ringBand);
     return { dist, point: pointOnCircle(o, dx, dy, d) };
   }
 

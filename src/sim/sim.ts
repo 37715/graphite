@@ -1,12 +1,12 @@
 import { CONFIG, TICK_MS } from '../config';
 import { closestPointOnSeg, collidableSegments, distPointSeg } from './geometry';
+import { MazeGen } from './maze';
+import type { Wall } from './maze';
 import { surfaceDist } from './obstacles';
-import { mulberry32 } from './rng';
 import type { Dir, GrazeInfo, Obstacle, TrailPoint, TurnInput, Vec } from './types';
 import { DIR_VEC } from './types';
 
 const DT = TICK_MS / 1000;
-const TAU = Math.PI * 2;
 
 interface HazardHit {
   dist: number;
@@ -17,7 +17,8 @@ interface HazardHit {
 }
 
 export interface SimOptions {
-  spawnObstacles?: boolean;
+  /** Generate the labyrinth (disable for controlled tests). */
+  spawn?: boolean;
 }
 
 /**
@@ -43,18 +44,26 @@ export class Sim {
   private queue: TurnInput[] = [];
   private lastTurnAt = -Infinity;
   private minY: number;
-  private readonly rng: () => number;
   private readonly spawnEnabled: boolean;
-  private nextSpawnY: number;
+  private readonly maze: MazeGen;
 
   constructor(seed = 1, opts: SimOptions = {}) {
-    this.rng = mulberry32(seed);
-    this.spawnEnabled = opts.spawnObstacles ?? true;
+    this.spawnEnabled = opts.spawn ?? true;
     const startY = CONFIG.view.height * CONFIG.pencil.startYFrac;
     this.tip = { x: CONFIG.view.width / 2, y: startY };
     this.minY = startY;
-    this.nextSpawnY = startY - CONFIG.spawn.graceHeight;
+    this.maze = new MazeGen(seed, startY - CONFIG.maze.graceHeight);
     this.corners.push({ x: this.tip.x, y: this.tip.y, t: 0 });
+  }
+
+  /** The labyrinth's wall segments (also test-injectable via addWall). */
+  get walls(): readonly Wall[] {
+    return this.maze.walls;
+  }
+
+  /** Mainly for tests and scripted layouts. */
+  addWall(w: Wall): void {
+    this.maze.walls.push(w);
   }
 
   enqueueTurn(turn: TurnInput): void {
@@ -111,7 +120,9 @@ export class Sim {
       return;
     }
 
-    if (this.spawnEnabled) this.spawn();
+    if (this.spawnEnabled) {
+      this.maze.genUpTo(this.cameraY - CONFIG.maze.aheadMargin);
+    }
     this.cull();
   }
 
@@ -119,8 +130,9 @@ export class Sim {
     const contact = this.nearestHazard(CONFIG.trail.selfIgnoreLength);
 
     if (contact.dist < CONFIG.collide.hitRadius) {
-      let rate =
-        contact.kind === 'obstacle' ? CONFIG.health.drainObstacle : CONFIG.health.drainTrail;
+      let rate: number = CONFIG.health.drainTrail;
+      if (contact.kind === 'obstacle') rate = CONFIG.health.drainObstacle;
+      if (contact.kind === 'wall') rate = CONFIG.health.drainWall;
       // Going back over your own line: contact with a segment parallel to
       // your heading is not a clip, it's a retrace — nearly instant death.
       const headingVertical = this.dir % 2 === 0;
@@ -166,6 +178,17 @@ export class Sim {
       }
     }
 
+    for (const w of this.maze.walls) {
+      const a = { x: w.x1, y: w.y1 };
+      const b = { x: w.x2, y: w.y2 };
+      const d = distPointSeg(this.tip, a, b);
+      if (d < best.dist) {
+        best.dist = d;
+        best.kind = 'wall';
+        best.point = closestPointOnSeg(this.tip, a, b);
+      }
+    }
+
     const distLeft = this.tip.x;
     const distRight = CONFIG.view.width - this.tip.x;
     if (distLeft < best.dist) {
@@ -182,29 +205,6 @@ export class Sim {
     return best;
   }
 
-  /** Keep the page seeded with hazards a bit above the view top. */
-  private spawn(): void {
-    const s = CONFIG.spawn;
-    while (this.nextSpawnY > this.cameraY - s.aheadMargin) {
-      const roll = this.rng();
-      const kind = roll < 0.4 ? 'blot' : roll < 0.7 ? 'ring' : 'scribble';
-      const o: Obstacle = {
-        kind,
-        x: s.sideMargin + this.rng() * (CONFIG.view.width - 2 * s.sideMargin),
-        y: this.nextSpawnY,
-        r: s.minRadius + this.rng() * (s.maxRadius - s.minRadius),
-        seed: Math.floor(this.rng() * 0x7fffffff),
-      };
-      if (kind === 'ring') {
-        const gapHalf = 0.45 + this.rng() * 0.35;
-        o.arcStart = this.rng() * TAU;
-        o.arcSpan = TAU - 2 * gapHalf;
-      }
-      this.addObstacle(o);
-      this.nextSpawnY -= s.minGapY + this.rng() * (s.maxGapY - s.minGapY);
-    }
-  }
-
   private cull(): void {
     const cullY = this.cameraY + CONFIG.view.height + CONFIG.trail.cullMargin;
     // Drop the oldest corner while the whole oldest segment is below the cull line.
@@ -216,5 +216,6 @@ export class Sim {
       this.corners.shift();
     }
     this.obstacles = this.obstacles.filter((o) => o.y - o.r <= cullY);
+    this.maze.cull(cullY);
   }
 }

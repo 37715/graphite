@@ -36,7 +36,7 @@ export interface TrailPoint extends Vec {
   t: number;
 }
 
-export type HazardKind = 'trail' | 'obstacle' | 'edge' | 'none';
+export type HazardKind = 'trail' | 'obstacle' | 'edge' | 'wall' | 'none';
 
 export interface GrazeInfo {
   /** Distance from tip to nearest hazard surface (Infinity in open space). */
