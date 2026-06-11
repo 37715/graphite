@@ -1,0 +1,218 @@
+:root {
+  --ink: #1d1d1d;
+  --ink-soft: #3a3a38;
+  --paper: #f2f1ec;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #222221;
+  user-select: none;
+}
+
+#game {
+  display: block;
+  position: fixed;
+  inset: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- HUD ---------- */
+
+#hud {
+  position: fixed;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#hud-health {
+  width: 120px;
+  height: 16px;
+  border: 2.5px solid var(--ink);
+  border-radius: 3px 5px 4px 3px / 4px 3px 5px 4px; /* slightly uneven, hand-cut */
+  transform: rotate(-1.4deg);
+  background: transparent;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+#hud-health-fill {
+  height: 100%;
+  width: 100%;
+  /* pencil cross-hatch fill */
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--ink-soft) 0 2.5px,
+    transparent 2.5px 5.5px
+  );
+  transition: width 90ms linear;
+}
+
+#hud-health.low {
+  animation: health-flicker 0.25s steps(2) infinite;
+}
+
+@keyframes health-flicker {
+  50% {
+    border-color: #777;
+  }
+}
+
+#hud-right {
+  text-align: right;
+  line-height: 0.95;
+}
+
+#hud-score {
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 46px;
+  color: var(--ink);
+  transform: rotate(1deg);
+}
+
+#hud-mult {
+  font-family: 'Caveat', cursive;
+  font-weight: 500;
+  font-size: 27px;
+  color: #555550;
+  transition: transform 120ms ease-out, color 120ms linear;
+  transform-origin: right center;
+}
+
+#hud-mult.hot {
+  color: var(--ink);
+  transform: scale(1.22) rotate(-2deg);
+}
+
+/* ---------- Overlays ---------- */
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#overlay[data-mode='title'] .death-card {
+  display: none;
+}
+
+#overlay[data-mode='dead'] .title-card {
+  display: none;
+}
+
+.title-card,
+.death-card {
+  text-align: center;
+  color: var(--ink);
+  /* sits on the paper, not on the desk */
+  padding: 28px 44px 22px;
+  background: rgba(242, 241, 236, 0.82);
+  box-shadow: 0 0 26px 18px rgba(242, 241, 236, 0.82);
+}
+
+#game-title {
+  font-family: 'Amatic SC', cursive;
+  font-weight: 700;
+  font-size: clamp(64px, 13vmin, 124px);
+  letter-spacing: 0.14em;
+  line-height: 1;
+  animation: boil-tilt 0.5s steps(2) infinite;
+}
+
+#death-title {
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: clamp(48px, 9vmin, 84px);
+  transform: rotate(-2.5deg);
+  animation: boil-tilt 0.6s steps(2) infinite;
+}
+
+@keyframes boil-tilt {
+  0% {
+    transform: rotate(-0.7deg) translateY(0);
+  }
+  50% {
+    transform: rotate(0.6deg) translateY(1px);
+  }
+  100% {
+    transform: rotate(-0.7deg) translateY(0);
+  }
+}
+
+.tagline {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(20px, 3.2vmin, 30px);
+  color: var(--ink-soft);
+  margin-top: 6px;
+}
+
+.keys {
+  font-family: 'Amatic SC', cursive;
+  font-weight: 700;
+  font-size: clamp(22px, 3.6vmin, 34px);
+  letter-spacing: 0.08em;
+  margin-top: 26px;
+}
+
+.keys span {
+  border: 2px solid var(--ink);
+  border-radius: 4px 6px 5px 4px / 5px 4px 6px 5px;
+  padding: 1px 10px;
+  display: inline-block;
+  transform: rotate(-1deg);
+}
+
+.hint {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(16px, 2.4vmin, 22px);
+  color: #6a6a66;
+  margin-top: 10px;
+}
+
+.press {
+  font-family: 'Amatic SC', cursive;
+  font-weight: 400;
+  font-size: clamp(20px, 3vmin, 28px);
+  letter-spacing: 0.2em;
+  margin-top: 30px;
+  animation: blink 1.1s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+#final-score {
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: clamp(72px, 14vmin, 140px);
+  line-height: 1;
+}
+
+#best-score {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(22px, 3.4vmin, 32px);
+  color: #6a6a66;
+  margin-top: 2px;
+}
