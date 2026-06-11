@@ -135,20 +135,33 @@ describe('edges & health', () => {
     expect(sim.alive).toBe(true);
   });
 
-  test('riding back over your own line drains steadily — a beat is fine, sustained kills', () => {
+  test('riding along/over your own line is free — parallel contact never drains', () => {
     const sim = quiet();
     stepMs(sim, 1000); // draw a long up-leg
     sim.enqueueTurn('L');
     sim.enqueueTurn('L'); // 180: descend beside it
     stepMs(sim, 400);
-    expect(sim.alive).toBe(true); // parallel at a safe distance is fine
+    expect(sim.alive).toBe(true);
     sim.enqueueTurn('L');
     sim.enqueueTurn('L'); // 180 again: now climbing exactly over the old line
-    stepMs(sim, 300); // ~210ms of riding so far
+    stepMs(sim, 300); // settled onto the line (entry corner may clip head-on)
     expect(sim.alive).toBe(true);
-    expect(sim.health).toBeLessThan(CONFIG.health.max);
-    stepMs(sim, 250); // past the ~333ms the health bar buys you
-    expect(sim.alive).toBe(false);
+    const ridingHealth = sim.health;
+    stepMs(sim, 400); // keep riding the line — costs nothing
+    expect(sim.alive).toBe(true);
+    expect(sim.health).toBeGreaterThanOrEqual(ridingHealth);
+  });
+
+  test('a head-on crossing of your own line nearly kills', () => {
+    const sim = quiet();
+    stepMs(sim, 500); // draw a long up-leg
+    sim.enqueueTurn('L');
+    sim.enqueueTurn('L');
+    sim.enqueueTurn('L'); // left, down, right — crossing the up-leg head-on
+    stepMs(sim, 320); // just past the crossing
+    expect(sim.alive).toBe(true);
+    expect(sim.health).toBeLessThan(0.5); // nearly dead from one crossing
+    expect(sim.health).toBeGreaterThan(0);
   });
 
   test('driving straight never self-collides (fresh tail is exempt)', () => {

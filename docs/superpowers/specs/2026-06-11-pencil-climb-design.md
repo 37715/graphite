@@ -109,9 +109,11 @@ Rendering is verified visually and kept fully out of the sim so it cannot affect
   "printed" pencil. The blot/ring/scribble code remains as a scripted-layout API.
 - **Zoomed view**: world view shrunk to 300×490 (speeds retuned: pencil 150,
   scroll 50) so corridors read large on screen.
-- **Health bar** (user request): own-line contact drains rather than instant
-  death — but contact with a *parallel* line (retracing) drains at `retraceMult`,
-  making "going back over your own line" effectively impossible.
+- **Health bar** (user request): own-line contact semantics — *parallel*
+  contact (riding along/over your own line) is free and gets an amplified
+  contact marker + graphite dust; *head-on* (perpendicular) crossings drain
+  at `drainHeadOn` and nearly kill in one pass. Edges/obstacles/maze walls
+  keep their own drain rates.
 - **Difficulty now ramps** (supersedes "no difficulty ramp" non-goal) via maze
   density, not speed.
 - **Typography**: handwritten Caveat replaced by IBM Plex Mono for all counters

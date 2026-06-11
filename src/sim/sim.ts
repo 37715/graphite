@@ -130,14 +130,16 @@ export class Sim {
     const contact = this.nearestHazard(CONFIG.trail.selfIgnoreLength);
 
     if (contact.dist < CONFIG.collide.hitRadius) {
-      let rate: number = CONFIG.health.drainTrail;
+      let rate = 0;
+      if (contact.kind === 'edge') rate = CONFIG.health.drainEdge;
       if (contact.kind === 'obstacle') rate = CONFIG.health.drainObstacle;
       if (contact.kind === 'wall') rate = CONFIG.health.drainWall;
-      // Going back over your own line: contact with a segment parallel to
-      // your heading is not a clip, it's a retrace — nearly instant death.
-      const headingVertical = this.dir % 2 === 0;
-      if (contact.kind === 'trail' && contact.trailVertical === headingVertical) {
-        rate *= CONFIG.health.retraceMult;
+      if (contact.kind === 'trail') {
+        // Your own line: scraping along it (parallel) is free style — only
+        // a head-on (perpendicular) hit punishes.
+        const headingVertical = this.dir % 2 === 0;
+        const parallel = contact.trailVertical === headingVertical;
+        rate = parallel ? 0 : CONFIG.health.drainHeadOn;
       }
       this.health -= rate * DT;
     } else {

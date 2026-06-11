@@ -41,6 +41,7 @@ export class Renderer {
   private readonly particles = new Particles();
   private lastCornerCount = 0;
   private deathAt: number | null = null;
+  private lastScrapeDustAt = -Infinity;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
@@ -166,38 +167,50 @@ export class Renderer {
   ): void {
     const g = sim.graze;
     if (!sim.alive || !g.point || g.dist >= CONFIG.graze.radius) return;
-    const closeness =
-      1 -
-      Math.max(0, g.dist - CONFIG.collide.hitRadius) /
-        (CONFIG.graze.radius - CONFIG.collide.hitRadius);
+    // In actual contact (scraping the line) the tell goes loud.
+    const inContact = g.dist < CONFIG.collide.hitRadius;
+    const closeness = inContact
+      ? 1
+      : 1 -
+        (g.dist - CONFIG.collide.hitRadius) /
+          (CONFIG.graze.radius - CONFIG.collide.hitRadius);
     const px = toX(g.point.x);
     const py = toY(g.point.y);
     const { ctx, view: v } = this;
+    const boost = inContact ? 1.8 : 1;
 
     // Soft graphite glow at the closest point.
-    const r = (10 + closeness * 10) * v.scale;
+    const r = (10 + closeness * 10) * v.scale * boost;
     const grad = ctx.createRadialGradient(px, py, 0, px, py, r);
-    grad.addColorStop(0, `rgba(20, 20, 20, ${0.22 * closeness})`);
+    grad.addColorStop(0, `rgba(20, 20, 20, ${Math.min(0.5, 0.22 * closeness * boost)})`);
     grad.addColorStop(1, 'rgba(20, 20, 20, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(px, py, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // Sparkle ticks when shaving it really close, flickering stop-frame.
+    // Sparkle ticks when shaving it really close, flickering stop-frame —
+    // a full shower while grinding the line.
     if (closeness > 0.55) {
-      const q = Math.floor(nowMs / 66);
-      ctx.strokeStyle = `rgba(15, 15, 15, ${0.5 * closeness})`;
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 3; i++) {
+      const q = Math.floor(nowMs / (inContact ? 40 : 66));
+      ctx.strokeStyle = `rgba(15, 15, 15, ${Math.min(0.85, 0.5 * closeness * boost)})`;
+      ctx.lineWidth = inContact ? 1.4 : 1;
+      const ticks = inContact ? 6 : 3;
+      for (let i = 0; i < ticks; i++) {
         const a = jitterN(q, i) * Math.PI;
         const r0 = 4 * v.scale;
-        const r1 = r0 + (3 + 3 * closeness) * v.scale;
+        const r1 = r0 + (3 + 3 * closeness) * v.scale * boost;
         ctx.beginPath();
         ctx.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0);
         ctx.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1);
         ctx.stroke();
       }
+    }
+
+    // Grinding graphite: dust sprays off the contact point.
+    if (inContact && nowMs - this.lastScrapeDustAt > 45) {
+      this.lastScrapeDustAt = nowMs;
+      this.particles.burst(px, py, 2, 50);
     }
   }
 
@@ -208,7 +221,7 @@ export class Renderer {
     nowMs: number,
   ): void {
     const { ctx, view: v } = this;
-    const s = v.scale;
+    const s = v.scale * 0.78; // a touch smaller than the world scale
     // The pencil itself boils too: its sketchy outline re-jitters at the
     // stop-frame cadence while its position stays per-frame accurate.
     const variant = Math.floor(nowMs / 125) % 3;

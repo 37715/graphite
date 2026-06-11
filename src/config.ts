@@ -36,15 +36,14 @@ export const CONFIG = {
   },
   health: {
     max: 1,
-    drainTrail: 3.0, // per second of contact with own line / side edges
+    drainEdge: 3.0, // per second pressed against the page border
     drainObstacle: 4.0,
     /** Maze walls are real walls: crossing one (~70ms of contact) is fatal,
      * but a split-second corner clip still isn't. */
     drainWall: 20.0,
-    /** Extra drain when touching a trail line that runs parallel to your
-     * heading (riding back over your own line). 1 = same forgiving drain
-     * as any other own-line contact (~1/3s of riding before death). */
-    retraceMult: 1,
+    /** Your own line: riding along it (parallel contact) is free — but a
+     * head-on crossing (~70ms through the line) nearly kills. */
+    drainHeadOn: 11.0,
     regen: 0.25, // per second while clean
   },
   /** The labyrinth: an endless Eller maze that tightens as you climb. */
